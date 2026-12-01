@@ -50,7 +50,7 @@ def ev(b,s):
    else:t+=(1 if w==1 else-1)*(135+6-abs(2*f-7)-abs(2*r-7))
  if n<12:t+=t*(12-n)//24
  return t if s==0 else-t
-TT={};N=[0];C=20000;D=8
+TT={};K={};H={};N=[0];C=40000;D=8
 class X(Exception):pass
 def sr(b,s,d,a,be,pl):
  N[0]+=1
@@ -64,14 +64,18 @@ def sr(b,s,d,a,be,pl):
  ms=gn(b,s)
  if not ms:return-100000+pl
  if d==0:return q(b,s,a,be,pl)
- ms.sort(key=lambda m:(-m[1].bit_count(),-(m[0][-1]//4 if s==0 else 7-m[0][-1]//4)))
+ ms.sort(key=lambda m:(-m[1].bit_count(),-H.get(m,0),-(m[0][-1]//4 if s==0 else 7-m[0][-1]//4)))
+ z=K.get(pl)
+ if z and z in ms:ms.remove(z);ms.insert(0,z)
  if e and e[3] in ms:ms.remove(e[3]);ms.insert(0,e[3])
  a0=a;v=-10**9;bm=ms[0]
  for m in ms:
   w=-sr(mk(b,s,m),1-s,d-1,-be,-a,pl+1)
   if w>v:v=w;bm=m
   if v>a:a=v
-  if a>=be:break
+  if a>=be:
+   if not m[1]:K[pl]=m;H[m]=H.get(m,0)+d
+   break
  TT[k]=(d,v,2 if v<=a0 else 1 if v>=be else 0,bm)
  return v
 def q(b,s,a,be,pl):
@@ -91,18 +95,11 @@ def q(b,s,a,be,pl):
   if v>a:a=v
  return a
 def nm(i):return F[(i%4)*2+(i//4)%2]+str(i//4+1)
-def sq(x):r=int(x[1])-1;return r*4+(F.index(x[0])-r%2)//2
-def md(a,z):
- ra=a//4;fa=(a%4)*2+ra%2;rz=z//4;fz=(z%4)*2+rz%2;rm=(ra+rz)//2;fm=(fa+fz)//2
- return rm*4+(fm-rm%2)//2
 def rt(b,s,lg):
- ms=[]
- for mv in lg:
-  p=tuple(sq(mv[i:i+2]) for i in range(0,len(mv),2));c=0
-  for j in range(len(p)-1):c|=1<<md(p[j],p[j+1])
-  ms.append((p,c))
- if len(ms)==1:return lg[0]
- ms.sort(key=lambda m:(-m[1].bit_count(),-(m[0][-1]//4 if s==0 else 7-m[0][-1]//4)))
+ ms=gn(b,s)
+ if len(ms)==1:return "".join(nm(i) for i in ms[0][0])
+ d={''.join(nm(i) for i in m[0]):m for m in ms};ms=[d[x] for x in lg if x in d] or ms
+ ms.sort(key=lambda m:(-m[1].bit_count(),-H.get(m,0),-(m[0][-1]//4 if s==0 else 7-m[0][-1]//4)))
  N[0]=0;bm=ms[0];bv=-10**9;a=-10**9
  try:
   for m in ms:
@@ -125,5 +122,4 @@ while True:
  while g["status"]=="your_move":
   b=ps(g["position"]);s=0 if g["position"].split()[1]=="b" else 1
   g=post("/move",{"game":g["game"],"move":rt(b,s,g["legal_moves"])})
- print("game",g["game"],g.get("outcome"),file=sys.stderr)
 print("done",g.get("wins"),g.get("draws"),g.get("losses"),file=sys.stderr)
